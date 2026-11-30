@@ -2,38 +2,94 @@ import { useState, useEffect } from "react";
 import "./App.css";
 
 export default function App() {
-  const [seconds, setSeconds] = useState(0);
-  const [running, setRunning] = useState(false);
-
+  const [now, setNow] = useState(() => Date.now());
   const [tasks, setTasks] = useState([
     {
       id: crypto.randomUUID(),
       title: "",
       description: "",
-      elapsedMs: 0,
-      startedAt: null,
+      sessions: [],
     },
   ]);
   const [selectedTask, setSelectedTask] = useState(null);
 
-  useEffect(() => {
-    if (!running) return;
+  const hasRunningTasks = tasks.some((task) =>
+    task.sessions.some((session) => session.stop === null),
+  );
 
-    const startTime = Date.now() - seconds * 1000;
+  useEffect(() => {
+    if (!hasRunningTasks) return;
 
     const interval = setInterval(() => {
-      const elapsed = Math.floor((Date.now() - startTime) / 1000);
-      setSeconds(elapsed);
+      setNow(Date.now());
     }, 100);
 
     return () => clearInterval(interval);
-  }, [running, seconds]);
+  }, [hasRunningTasks]);
+
+  function startTimer(id) {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === id
+          ? {
+              ...task,
+              sessions: [
+                ...task.sessions,
+                {
+                  start: Date.now(),
+                  stop: null,
+                },
+              ],
+            }
+          : task,
+      ),
+    );
+  }
+
+  function stopTimer(id) {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === id
+          ? {
+              ...task,
+              sessions: task.sessions.map((session, index) =>
+                index === task.sessions.length - 1 && session.stop === null
+                  ? { ...session, stop: Date.now() }
+                  : session,
+              ),
+            }
+          : task,
+      ),
+    );
+  }
+
+  function resetTimer(id) {
+    setTasks((prev) => prev.map((task) => (task.id === id ? { ...task, sessions: [] } : task)));
+  }
+
+  function getSessionDuration(session) {
+    const end = session.stop ?? now;
+    return end - session.start;
+  }
+
+  function getTaskDuration(task) {
+    return task.sessions.reduce((total, session) => total + getSessionDuration(session), 0);
+  }
+
+  function getElapsedMs(task) {
+    if (task.startedAt === null) {
+      return task.elapsedMs;
+    }
+
+    return task.elapsedMs + Date.now() - task.startedAt;
+  }
 
   function addTask() {
     const newTask = {
       id: crypto.randomUUID(),
       title: "",
       description: "",
+      sessions: [],
     };
 
     setTasks((prev) => [...prev, newTask]);
@@ -51,7 +107,9 @@ export default function App() {
     setTasks((prev) => prev.map((task) => (task.id === id ? { ...task, [field]: value } : task)));
   }
 
-  function formatTime(totalSeconds) {
+  function formatTime(ms) {
+    const totalSeconds = Math.floor(ms / 1000);
+
     const hours = Math.floor(totalSeconds / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
@@ -60,21 +118,21 @@ export default function App() {
   }
 
   const activeTask = tasks.find((task) => task.id === selectedTask);
+  const totalElapsedMs = tasks.reduce((total, task) => total + getTaskDuration(task), 0);
 
   return (
     <section id="center">
-      <h1>{formatTime(seconds)}</h1>
+      <h1>{formatTime(totalElapsedMs)}</h1>
 
-      {tasks.map((task, index) => (
+      {tasks.map((task) => (
         <div key={task.id}>
           <button onClick={() => setSelectedTask(task.id)}>
-            {task.title || `New task ${index + 1}`}
+            {task.title || "New task"} — {formatTime(getTaskDuration(task))}
           </button>
 
           <button onClick={() => removeTask(task.id)}>Remove</button>
         </div>
       ))}
-
       <button onClick={addTask}>+ Add task</button>
 
       {activeTask && (
@@ -106,22 +164,44 @@ export default function App() {
               </div>
 
               <aside className="sidebar">
-                <h3>Stopwatch</h3>
-
-                <h2>{seconds}s</h2>
-
-                <button onClick={() => setRunning((prev) => !prev)}>
-                  {running ? "Stop" : "Start"}
-                </button>
+                <h3>{formatTime(getTaskDuration(activeTask))}</h3>
 
                 <button
-                  onClick={() => {
-                    setRunning(false);
-                    setSeconds(0);
-                  }}
+                  onClick={() =>
+                    activeTask.sessions.some((s) => s.stop === null)
+                      ? stopTimer(activeTask.id)
+                      : startTimer(activeTask.id)
+                  }
                 >
-                  Reset
+                  {activeTask.sessions.some((s) => s.stop === null) ? "Stop" : "Start"}
                 </button>
+
+                <button onClick={() => resetTimer(activeTask.id)}>Reset history</button>
+
+                <h4>Time entries</h4>
+
+                <div className="time-entry-list">
+                  {activeTask.sessions.map((session, index) => (
+                    <div key={index} className="time-entry">
+                      <div>
+                        <strong>Started:</strong>
+                        <p>{new Date(session.start).toLocaleString()}</p>
+                      </div>
+
+                      <div>
+                        <strong>Stopped:</strong>
+                        <p>
+                          {session.stop ? new Date(session.stop).toLocaleString() : "Running..."}
+                        </p>
+                      </div>
+
+                      <div>
+                        <strong>Duration:</strong>
+                        <p>{formatTime(getSessionDuration(session))}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </aside>
             </div>
           </div>

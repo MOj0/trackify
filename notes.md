@@ -7,14 +7,14 @@
 - Stopwatch timer is global
 - Clicking the button opens the panel
 - Title of the task is displayed as the button text
+- Architecture: each button has its own internal timer, the global timer is the sum of all the timers
+- Button timers have a list of start and end dates, when they were started and stopped respectively
+- Buttons sum up the total time spent
 
 ## To Do
 
-- Architecture: each button has its own internal timer, the global timer is the sum of all the timers
-- Button timers have a start and end date, when they were started and stopped respectively
-- Buttons sum up the total time spent
-- There is a global overview of all the buttons when they were started, stopped and the total time spent, per day
 - Containers for buttons and being able to move buttons between containers (containers represent the state of the task)
+- There is a global overview of all the buttons when they were started, stopped and the total time spent, per day
 - Different color when the task is being worked on
 - User can set the background
 - Import & export functionality with JSON

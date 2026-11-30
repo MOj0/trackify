@@ -20,4 +20,10 @@
 
 ## To Do
 
-- styeleeeeeeeeeeeeee
+- Style and restructure:
+  - CSS gradient
+  - ........
+
+- When executing `trackify init` it should also try to autoload the todo.json
+- In the todo.json, there should also be the name of the project
+- Could also try to choose a folder where we keep/link the todo.jsons, so that we have it all it one place. We could then also make a project picker, just like Trello.

@@ -1,10 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import TaskBoard from "./TaskBoard.jsx";
-import BackgroundSettings from "./BackgroundSettings.jsx";
+import Navbar from "./Navbar.jsx";
 import "./App.css";
+import { MakeTask, CreateMockTasks } from "./Task.jsx";
 
 export default function App() {
   const [background, setBackground] = useState(localStorage.getItem("app-background") || "");
+  // const [tasks, setTasks] = useState([MakeTask()]);
+  const [tasks, setTasks] = useState(CreateMockTasks);
 
   return (
     <div
@@ -13,9 +16,9 @@ export default function App() {
         backgroundImage: background ? `url("${background}")` : "none",
       }}
     >
-      <BackgroundSettings background={background} setBackground={setBackground} />
+      <Navbar background={background} setBackground={setBackground} tasks={tasks} />
 
-      <TaskBoard />
+      <TaskBoard tasks={tasks} setTasks={setTasks} />
     </div>
   );
 }

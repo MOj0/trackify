@@ -1,6 +1,7 @@
 import "./App.css";
+import { formatTime } from "./Utils.jsx";
 
-export default function DailySummary() {
+export default function DailySummary({ tasks, now }) {
   const dailySummary = getDailySummary(tasks, now);
 
   return (

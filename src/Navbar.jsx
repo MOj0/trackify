@@ -5,7 +5,7 @@ export default function Navbar({ background, setBackground, tasks }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
-    document.title = title ? title + " | Trackify" : "Trackify";
+    document.title = title || "Trackify";
   }, [title]);
 
   useEffect(() => {

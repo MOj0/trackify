@@ -7,3 +7,5 @@ export const formatTime = (ms) => {
 
   return [hours, minutes, seconds].map((value) => String(value).padStart(2, "0")).join(":");
 };
+
+export const toId = (text) => text.toLowerCase().replace(/\s+/g, "-");

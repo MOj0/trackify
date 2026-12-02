@@ -71,13 +71,13 @@ export default function Task({ task, setSelectedTask, now, setTasks }) {
   );
 }
 
-export const MakeTask = () => {
+export const MakeTask = (status) => {
   return {
     id: crypto.randomUUID(),
     title: "",
     description: "",
     sessions: [],
-    status: "todo",
+    status: status,
   };
 };
 
@@ -102,6 +102,66 @@ export function CreateMockTasks() {
         },
       ],
     },
+    // {
+    //   id: "task-2",
+    //   title: "Terrain generation",
+    //   description: "",
+    //   status: "todo",
+    //   sessions: [
+    //     {
+    //       start: date(20, 10),
+    //       stop: date(29, 11, 15),
+    //     },
+    //   ],
+    // },
+    // {
+    //   id: "task-2",
+    //   title: "Terrain generation",
+    //   description: "",
+    //   status: "todo",
+    //   sessions: [
+    //     {
+    //       start: date(21, 10),
+    //       stop: date(29, 11, 15),
+    //     },
+    //   ],
+    // },
+    // {
+    //   id: "task-2",
+    //   title: "Terrain generation",
+    //   description: "",
+    //   status: "todo",
+    //   sessions: [
+    //     {
+    //       start: date(22, 10),
+    //       stop: date(29, 11, 15),
+    //     },
+    //   ],
+    // },
+    // {
+    //   id: "task-2",
+    //   title: "Terrain generation",
+    //   description: "",
+    //   status: "todo",
+    //   sessions: [
+    //     {
+    //       start: date(23, 10),
+    //       stop: date(29, 11, 15),
+    //     },
+    //   ],
+    // },
+    // {
+    //   id: "task-2",
+    //   title: "Terrain generation",
+    //   description: "",
+    //   status: "todo",
+    //   sessions: [
+    //     {
+    //       start: date(24, 10),
+    //       stop: date(29, 11, 15),
+    //     },
+    //   ],
+    // },
     {
       id: "task-2",
       title: "Terrain generation",

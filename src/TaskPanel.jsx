@@ -67,7 +67,14 @@ export default function TaskPanel({ task, now, setTasks, setSelectedTask, update
   const isTaskRunning = (task) => task.sessions.some((session) => session.stop === null);
 
   return (
-    <div className="overlay" onClick={() => setSelectedTask(null)}>
+    <div
+      className="overlay"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) {
+          setSelectedTask(null);
+        }
+      }}
+    >
       <div
         className={`panel ${isTaskRunning(task) ? "running" : ""}`}
         onClick={(e) => e.stopPropagation()}
@@ -83,6 +90,8 @@ export default function TaskPanel({ task, now, setTasks, setSelectedTask, update
 
         <div className="panel-content">
           <div className="main-content">
+            <h3>Status: {task.status}</h3>
+
             <h3>Title</h3>
 
             <input

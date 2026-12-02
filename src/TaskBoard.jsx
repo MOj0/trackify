@@ -1,24 +1,37 @@
 import { useState, useEffect } from "react";
+import { Plus } from "lucide-react";
 
 import "./App.css";
 import DailySummary from "./DailySummary.jsx";
-import { formatTime } from "./Utils.jsx";
+import { formatTime, toId } from "./Utils.jsx";
 import Task from "./Task.jsx";
 import { MakeTask } from "./Task.jsx";
 import TaskPanel from "./TaskPanel.jsx";
+import Toast from "./Toast.jsx";
+import ColumnHeader from "./ColumnHeader.jsx";
+import AddColumn from "./AddColumn.jsx";
 
 export default function TaskBoard({ tasks, setTasks }) {
   const [now, setNow] = useState(() => Date.now());
   const [selectedTask, setSelectedTask] = useState(null);
-
-  const columns = [
+  const [columns, setColumns] = useState([
     { id: "todo", title: "To Do" },
     { id: "in-progress", title: "In Progress" },
     { id: "done", title: "Done" },
-  ];
+  ]);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [toast, setToast] = useState(null);
 
   const isTaskRunning = (task) => task.sessions.some((session) => session.stop === null);
   const hasRunningTasks = tasks.some(isTaskRunning);
+
+  function showWarning(message) {
+    setToast({ message, type: "warning" });
+
+    setTimeout(() => {
+      setToast(null);
+    }, 4000);
+  }
 
   useEffect(() => {
     if (!hasRunningTasks) return;
@@ -35,11 +48,43 @@ export default function TaskBoard({ tasks, setTasks }) {
 
     const taskId = e.dataTransfer.getData("taskId");
 
+    if (!taskId) return;
+
     setTasks((prev) => prev.map((task) => (task.id === taskId ? { ...task, status } : task)));
   }
 
   function handleDragOver(e) {
     e.preventDefault();
+  }
+
+  function handleColumnDragStart(e, columnId) {
+    e.dataTransfer.setData("columnId", columnId);
+    e.dataTransfer.effectAllowed = "move";
+  }
+
+  function handleColumnDrop(e, targetColumnId) {
+    e.preventDefault();
+
+    const draggedColumnId = e.dataTransfer.getData("columnId");
+
+    if (!draggedColumnId || draggedColumnId === targetColumnId) {
+      return;
+    }
+
+    setColumns((prev) => {
+      const updated = [...prev];
+
+      const fromIndex = updated.findIndex((col) => col.id === draggedColumnId);
+
+      const toIndex = updated.findIndex((col) => col.id === targetColumnId);
+
+      if (fromIndex === -1 || toIndex === -1) return prev;
+
+      const [draggedColumn] = updated.splice(fromIndex, 1);
+      updated.splice(toIndex, 0, draggedColumn);
+
+      return updated;
+    });
   }
 
   function getSessionDuration(session) {
@@ -51,8 +96,46 @@ export default function TaskBoard({ tasks, setTasks }) {
     return task.sessions.reduce((total, session) => total + getSessionDuration(session), 0);
   }
 
-  function addTask() {
-    setTasks((prev) => [...prev, MakeTask()]);
+  function addTask(status) {
+    setTasks((prev) => [...prev, MakeTask(status)]);
+  }
+
+  function updateTaskStatusIds(oldStatusId, newStatusId) {
+    setTasks((prev) =>
+      prev.map((task) => (task.status === oldStatusId ? { ...task, status: newStatusId } : task)),
+    );
+  }
+
+  function columnExists(title) {
+    const statusId = toId(title);
+    return columns.some((column) => column.id === statusId);
+  }
+
+  function maybeAddColumn(title) {
+    if (columnExists(title)) {
+      showWarning("Column with that title already exists");
+      return;
+    }
+
+    setColumns((prev) => [...prev, MakeColumn(title)]);
+  }
+
+  function maybeUpdateColumn(id, title) {
+    if (toId(title) === id) return;
+
+    if (columnExists(title)) {
+      showWarning("Column with that title already exists");
+      return;
+    }
+
+    const newColumn = MakeColumn(title);
+    setColumns((prev) => prev.map((column) => (column.id === id ? newColumn : column)));
+
+    updateTaskStatusIds(id, newColumn.id);
+  }
+
+  function removeColumn(id) {
+    setColumns((prev) => prev.filter((column) => column.id !== id));
   }
 
   const activeTask = tasks.find((task) => task.id === selectedTask);
@@ -60,8 +143,6 @@ export default function TaskBoard({ tasks, setTasks }) {
 
   return (
     <section id="center">
-      <h1>{formatTime(totalElapsedMs)}</h1>
-
       <div className="board">
         {columns.map((column) => (
           <div
@@ -70,7 +151,19 @@ export default function TaskBoard({ tasks, setTasks }) {
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, column.id)}
           >
-            <h2>{column.title}</h2>
+            <div
+              className="column-drag-handle"
+              draggable
+              onDragStart={(e) => handleColumnDragStart(e, column.id)}
+              onDragOver={handleDragOver}
+              onDrop={(e) => handleColumnDrop(e, column.id)}
+            >
+              <ColumnHeader
+                column={column}
+                maybeUpdateColumn={maybeUpdateColumn}
+                removeColumn={removeColumn}
+              />
+            </div>
 
             {tasks
               .filter((task) => task.status === column.id)
@@ -83,8 +176,12 @@ export default function TaskBoard({ tasks, setTasks }) {
                   setTasks={setTasks}
                 />
               ))}
+
+            <button onClick={() => addTask(column.id)}>+ Add task</button>
           </div>
         ))}
+
+        <AddColumn className="column" maybeAddColumn={maybeAddColumn} />
       </div>
 
       {activeTask && (
@@ -96,9 +193,27 @@ export default function TaskBoard({ tasks, setTasks }) {
         />
       )}
 
-      <button onClick={addTask}>+ Add task</button>
+      <button
+        className={`timer-button ${historyOpen ? "open" : ""}`}
+        onClick={() => setHistoryOpen(!historyOpen)}
+      >
+        <h1>{formatTime(totalElapsedMs)}</h1>
+      </button>
 
-      <DailySummary tasks={tasks} now={now} />
+      <div className={`history-panel ${historyOpen ? "open" : ""}`}>
+        <div className="history-content">
+          <DailySummary tasks={tasks} now={now} />
+        </div>
+      </div>
+
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
     </section>
   );
+}
+
+function MakeColumn(title) {
+  return {
+    id: toId(title),
+    title: title,
+  };
 }

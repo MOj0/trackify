@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Plus } from "lucide-react";
 
 import "./App.css";
@@ -21,6 +21,56 @@ export default function TaskBoard({ tasks, setTasks }) {
   ]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [toast, setToast] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartX = useRef(0);
+  const scrollStartX = useRef(0);
+  const boardRef = useRef(null);
+
+  function handleMouseDown(e) {
+    if (e.button !== 0) return;
+
+    // Ignore interactive elements and columns if you want to preserve
+    // task and column dragging.
+    if (
+      e.target.closest(
+        "button, input, textarea, select, a, [draggable='true'], .column, .column-drag-handle, .task-card, .task-card.running",
+      )
+    )
+      return;
+
+    setIsDragging(true);
+    dragStartX.current = e.clientX;
+    scrollStartX.current = boardRef.current.scrollLeft;
+  }
+
+  function handleMouseMove(e) {
+    if (!isDragging || !boardRef.current) return;
+
+    const delta = e.clientX - dragStartX.current;
+    boardRef.current.scrollLeft = scrollStartX.current - delta;
+  }
+
+  function handleMouseUp() {
+    setIsDragging(false);
+  }
+
+  useEffect(() => {
+    function stopDragging() {
+      setIsDragging(false);
+    }
+
+    window.addEventListener("mousedown", handleMouseDown);
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+    window.addEventListener("blur", stopDragging);
+
+    return () => {
+      window.removeEventListener("mousedown", handleMouseDown);
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener("blur", stopDragging);
+    };
+  }, [isDragging]);
 
   const isTaskRunning = (task) => task.sessions.some((session) => session.stop === null);
   const hasRunningTasks = tasks.some(isTaskRunning);
@@ -143,7 +193,7 @@ export default function TaskBoard({ tasks, setTasks }) {
 
   return (
     <section id="center">
-      <div className="board">
+      <div className={`board ${isDragging ? "dragging" : ""}`} ref={boardRef}>
         {columns.map((column) => (
           <div
             key={column.id}

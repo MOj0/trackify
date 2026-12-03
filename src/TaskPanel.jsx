@@ -4,9 +4,11 @@ import "@uiw/react-md-editor/markdown-editor.css";
 import "@uiw/react-markdown-preview/markdown.css";
 
 import { formatTime } from "./Utils.jsx";
-import "./App.css";
+import "./TaskPanel.css";
 
 export default function TaskPanel({ task, now, setTasks, setSelectedTask, updateTask }) {
+  const [taskTitle, setTaskTitle] = useState(task.title);
+
   function updateTask(id, field, value) {
     setTasks((prev) => prev.map((task) => (task.id === id ? { ...task, [field]: value } : task)));
   }
@@ -35,11 +37,12 @@ export default function TaskPanel({ task, now, setTasks, setSelectedTask, update
           ? {
               ...task,
               sessions: [
-                ...task.sessions,
+                // Prepend a new session to the beginning of the list
                 {
                   start: Date.now(),
                   stop: null,
                 },
+                ...task.sessions,
               ],
             }
           : task,
@@ -53,10 +56,8 @@ export default function TaskPanel({ task, now, setTasks, setSelectedTask, update
         task.id === id
           ? {
               ...task,
-              sessions: task.sessions.map((session, index) =>
-                index === task.sessions.length - 1 && session.stop === null
-                  ? { ...session, stop: Date.now() }
-                  : session,
+              sessions: task.sessions.map((session) =>
+                session.stop === null ? { ...session, stop: Date.now() } : session,
               ),
             }
           : task,
@@ -80,35 +81,37 @@ export default function TaskPanel({ task, now, setTasks, setSelectedTask, update
         onClick={(e) => e.stopPropagation()}
       >
         <div className="panel-header">
-          <h2>{task.title || "New task"}</h2>
+          <input
+            className="task-title-input"
+            type="text"
+            value={taskTitle}
+            onChange={(e) => setTaskTitle(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                updateTask(task.id, "title", taskTitle);
+                e.target.blur();
+              }
+            }}
+            onBlur={() => {
+              updateTask(task.id, "title", taskTitle);
+            }}
+            placeholder="Enter title..."
+          />
 
-          <div className="panel-header-buttons">
-            <button onClick={() => removeTask(task.id)}>Remove</button>
-            <button onClick={() => setSelectedTask(null)}>Close</button>
-          </div>
+          <button className="panel-header-button" onClick={() => removeTask(task.id)}>
+            Remove
+          </button>
         </div>
 
         <div className="panel-content">
-          <div className="main-content">
-            <h3>Status: {task.status}</h3>
-
-            <h3>Title</h3>
-
-            <input
-              value={task.title}
-              onChange={(e) => updateTask(task.id, "title", e.target.value)}
-              placeholder="Enter title..."
-            />
-
-            <h3>Description</h3>
-
-            <MDEditor
-              value={task.description}
-              onChange={(value) => updateTask(task.id, "description", value)}
-              height={250}
-              preview="edit"
-            />
-          </div>
+          <MDEditor
+            className="task-description-editor"
+            value={task.description}
+            onChange={(value) => updateTask(task.id, "description", value)}
+            preview="edit"
+            height="97%"
+            visibleDragbar={false}
+          />
 
           <aside className="sidebar">
             <h3>{formatTime(getTaskDuration(task))}</h3>
@@ -126,12 +129,14 @@ export default function TaskPanel({ task, now, setTasks, setSelectedTask, update
                 <div key={index} className="time-entry">
                   <div>
                     <strong>Started:</strong>
-                    <p>{new Date(session.start).toLocaleString()}</p>
+                    <p>{new Date(session.start).toLocaleString("sl-SI")}</p>
                   </div>
 
                   <div>
                     <strong>Stopped:</strong>
-                    <p>{session.stop ? new Date(session.stop).toLocaleString() : "Running..."}</p>
+                    <p>
+                      {session.stop ? new Date(session.stop).toLocaleString("sl-SI") : "Running..."}
+                    </p>
                   </div>
 
                   <div>

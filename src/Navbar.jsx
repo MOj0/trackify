@@ -1,8 +1,24 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Settings } from "lucide-react";
 
 export default function Navbar({ background, setBackground, tasks }) {
   const [title, setTitle] = useState("Cool project");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (settingsRef.current && !settingsRef.current.contains(e.target)) {
+        setSettingsOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   useEffect(() => {
     document.title = title || "Trackify";
@@ -123,11 +139,11 @@ export default function Navbar({ background, setBackground, tasks }) {
       />
 
       <button className="settings-button" onClick={() => setSettingsOpen(!settingsOpen)}>
-        ⚙
+        <Settings size={20} />
       </button>
 
       {settingsOpen && (
-        <div className="settings-panel">
+        <div className="settings-panel" ref={settingsRef}>
           <h3>Settings</h3>
 
           <label>Choose background</label>

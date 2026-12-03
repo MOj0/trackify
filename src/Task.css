@@ -1,0 +1,29 @@
+.task-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    margin: 5px 0;
+
+    color: #e5e5e5;
+    background: #292929;
+    border-radius: 7px;
+
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.task-card:hover {
+    background: #353535;
+}
+
+.task-card:active {
+    cursor: grabbing;
+}
+
+.task-card.running {
+    background: #d9f5df;
+}

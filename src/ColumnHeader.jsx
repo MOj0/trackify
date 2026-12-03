@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Menu } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 
 export default function ColumnHeader({ column, maybeUpdateColumn, removeColumn }) {
   const [editTitle, setEditTitle] = useState(column.title);
@@ -44,7 +44,7 @@ export default function ColumnHeader({ column, maybeUpdateColumn, removeColumn }
           onClick={() => setMenuOpen(!menuOpen)}
           title="Column options"
         >
-          <Menu size={20} />
+          <Ellipsis size={20} />
         </button>
 
         {menuOpen && (

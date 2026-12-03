@@ -10,6 +10,7 @@ import TaskPanel from "./TaskPanel.jsx";
 import Toast from "./Toast.jsx";
 import ColumnHeader from "./ColumnHeader.jsx";
 import AddColumn from "./AddColumn.jsx";
+import Column from "./Column.jsx";
 
 export default function TaskBoard({ tasks, setTasks }) {
   const [now, setNow] = useState(() => Date.now());
@@ -146,8 +147,8 @@ export default function TaskBoard({ tasks, setTasks }) {
     return task.sessions.reduce((total, session) => total + getSessionDuration(session), 0);
   }
 
-  function addTask(status) {
-    setTasks((prev) => [...prev, MakeTask(status)]);
+  function addTask(status, title) {
+    setTasks((prev) => [...prev, MakeTask(status, title)]);
   }
 
   function updateTaskStatusIds(oldStatusId, newStatusId) {
@@ -195,40 +196,19 @@ export default function TaskBoard({ tasks, setTasks }) {
     <section id="center">
       <div className={`board ${isDragging ? "dragging" : ""}`} ref={boardRef}>
         {columns.map((column) => (
-          <div
+          <Column
             key={column.id}
-            className="column"
-            onDragOver={handleDragOver}
-            onDrop={(e) => handleDrop(e, column.id)}
-          >
-            <div
-              className="column-drag-handle"
-              draggable
-              onDragStart={(e) => handleColumnDragStart(e, column.id)}
-              onDragOver={handleDragOver}
-              onDrop={(e) => handleColumnDrop(e, column.id)}
-            >
-              <ColumnHeader
-                column={column}
-                maybeUpdateColumn={maybeUpdateColumn}
-                removeColumn={removeColumn}
-              />
-            </div>
-
-            {tasks
-              .filter((task) => task.status === column.id)
-              .map((task) => (
-                <Task
-                  key={task.id}
-                  task={task}
-                  now={now}
-                  setSelectedTask={setSelectedTask}
-                  setTasks={setTasks}
-                />
-              ))}
-
-            <button onClick={() => addTask(column.id)}>+ Add task</button>
-          </div>
+            column={column}
+            tasks={tasks}
+            setSelectedTask={setSelectedTask}
+            maybeUpdateColumn={maybeUpdateColumn}
+            removeColumn={removeColumn}
+            addTask={addTask}
+            handleDragOver={handleDragOver}
+            handleDrop={handleDrop}
+            handleColumnDragStart={handleColumnDragStart}
+            handleColumnDrop={handleColumnDrop}
+          />
         ))}
 
         <AddColumn className="column" maybeAddColumn={maybeAddColumn} />

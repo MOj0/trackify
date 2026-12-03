@@ -21,8 +21,15 @@
 ## To Do
 
 - Style and restructure:
-  - CSS gradient
-  - ........
+  - Columns styled like Trello, done
+  - Tasks styled like Trello, done
+  - Improve task panel, done
+  - Tasks have a hover button which can start/stop the task
+  - Improve settings panel
+  - Match daily summary to the rest of the app
+  - Moving animations
+  - Color palette
+  - CSS gradient tryouts
 
 - When executing `trackify init` it should also try to autoload the todo.json
 - In the todo.json, there should also be the name of the project

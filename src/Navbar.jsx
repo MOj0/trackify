@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { Settings } from "lucide-react";
+import { Settings, Upload } from "lucide-react";
+import "./Navbar.css";
 
 export default function Navbar({ background, setBackground, tasks }) {
   const [title, setTitle] = useState("Cool project");
@@ -146,28 +147,38 @@ export default function Navbar({ background, setBackground, tasks }) {
         <div className="settings-panel" ref={settingsRef}>
           <h3>Settings</h3>
 
-          <label>Choose background</label>
-          <input type="file" accept="image/*" onChange={handleImageUpload} />
+          <label>Background</label>
+          <label className="file-upload-button">
+            <Upload size={16} />
+            Choose a background
+            <input type="file" accept="image/*" onChange={handleImageUpload} />
+          </label>
 
           {background && <button onClick={removeBackground}>Remove background</button>}
 
+          <hr />
+
+          <label>Import/export tasks</label>
+
+          <label className="file-upload-button">
+            <Upload size={16} />
+            Import tasks
+            <input
+              type="file"
+              accept=".json,application/json"
+              onChange={(event) => {
+                const file = event.target.files[0];
+
+                if (file) {
+                  importTasks(file, setTasks);
+                }
+
+                event.target.value = "";
+              }}
+            />
+          </label>
+
           <button onClick={() => exportTasks(tasks)}>Export tasks</button>
-
-          <label>Import tasks</label>
-
-          <input
-            type="file"
-            accept=".json,application/json"
-            onChange={(event) => {
-              const file = event.target.files[0];
-
-              if (file) {
-                importTasks(file, setTasks);
-              }
-
-              event.target.value = "";
-            }}
-          />
         </div>
       )}
     </header>

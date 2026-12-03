@@ -1,7 +1,4 @@
-import { useState, useEffect, useRef } from "react";
-import { Plus } from "lucide-react";
-
-import "./App.css";
+import { useState, useEffect, useRef, useCallback } from "react";
 import DailySummary from "./DailySummary.jsx";
 import { formatTime, toId } from "./Utils.jsx";
 import Task from "./Task.jsx";
@@ -11,6 +8,8 @@ import Toast from "./Toast.jsx";
 import ColumnHeader from "./ColumnHeader.jsx";
 import AddColumn from "./AddColumn.jsx";
 import Column from "./Column.jsx";
+
+import "./App.css";
 
 export default function TaskBoard({ tasks, setTasks }) {
   const [now, setNow] = useState(() => Date.now());
@@ -27,33 +26,35 @@ export default function TaskBoard({ tasks, setTasks }) {
   const scrollStartX = useRef(0);
   const boardRef = useRef(null);
 
-  function handleMouseDown(e) {
-    if (e.button !== 0) return;
+  const handleMouseDown = useCallback(
+    (e) => {
+      if (e.button !== 0) return;
 
-    // Ignore interactive elements and columns if you want to preserve
-    // task and column dragging.
-    if (
-      e.target.closest(
-        "button, input, textarea, select, a, [draggable='true'], .column, .column-drag-handle, .task-card, .task-card.running",
+      // Ignore interactive elements and columns if you want to preserve
+      // task and column dragging.
+      if (
+        e.target.closest(
+          "button, input, textarea, select, a, [draggable='true'], .column, .column-drag-handle, .task-card, .task-card.running",
+        )
       )
-    )
-      return;
+        return;
 
-    setIsDragging(true);
-    dragStartX.current = e.clientX;
-    scrollStartX.current = boardRef.current.scrollLeft;
-  }
+      setIsDragging(true);
+      dragStartX.current = e.clientX;
+      scrollStartX.current = boardRef.current.scrollLeft;
+    },
+    [setIsDragging, dragStartX, scrollStartX, boardRef],
+  );
 
-  function handleMouseMove(e) {
-    if (!isDragging || !boardRef.current) return;
+  const handleMouseMove = useCallback(
+    (e) => {
+      if (!isDragging || !boardRef.current) return;
 
-    const delta = e.clientX - dragStartX.current;
-    boardRef.current.scrollLeft = scrollStartX.current - delta;
-  }
-
-  function handleMouseUp() {
-    setIsDragging(false);
-  }
+      const delta = e.clientX - dragStartX.current;
+      boardRef.current.scrollLeft = scrollStartX.current - delta;
+    },
+    [isDragging],
+  );
 
   useEffect(() => {
     function stopDragging() {
@@ -62,19 +63,16 @@ export default function TaskBoard({ tasks, setTasks }) {
 
     window.addEventListener("mousedown", handleMouseDown);
     window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
+    window.addEventListener("mouseup", stopDragging);
     window.addEventListener("blur", stopDragging);
 
     return () => {
       window.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener("mouseup", stopDragging);
       window.removeEventListener("blur", stopDragging);
     };
-  }, [isDragging]);
-
-  const isTaskRunning = (task) => task.sessions.some((session) => session.stop === null);
-  const hasRunningTasks = tasks.some(isTaskRunning);
+  }, [isDragging, handleMouseMove, handleMouseDown, setIsDragging]);
 
   function showWarning(message) {
     setToast({ message, type: "warning" });
@@ -83,6 +81,9 @@ export default function TaskBoard({ tasks, setTasks }) {
       setToast(null);
     }, 4000);
   }
+
+  const isTaskRunning = (task) => task.sessions.some((session) => session.stop === null);
+  const hasRunningTasks = tasks.some(isTaskRunning);
 
   useEffect(() => {
     if (!hasRunningTasks) return;
@@ -200,6 +201,7 @@ export default function TaskBoard({ tasks, setTasks }) {
             key={column.id}
             column={column}
             tasks={tasks}
+            setTasks={setTasks}
             setSelectedTask={setSelectedTask}
             maybeUpdateColumn={maybeUpdateColumn}
             removeColumn={removeColumn}
@@ -230,10 +232,8 @@ export default function TaskBoard({ tasks, setTasks }) {
         <h1>{formatTime(totalElapsedMs)}</h1>
       </button>
 
-      <div className={`history-panel ${historyOpen ? "open" : ""}`}>
-        <div className="history-content">
-          <DailySummary tasks={tasks} now={now} />
-        </div>
+      <div className={`side-panel ${historyOpen ? "open" : ""}`}>
+        <DailySummary tasks={tasks} now={now} />
       </div>
 
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}

@@ -5,6 +5,7 @@ import AddTask from "./AddTask";
 export default function Column({
   column,
   tasks,
+  setTasks,
   setSelectedTask,
   maybeUpdateColumn,
   removeColumn,
@@ -33,7 +34,7 @@ export default function Column({
       </div>
 
       {columnTasks.map((task) => (
-        <Task key={task.id} task={task} setSelectedTask={setSelectedTask} />
+        <Task key={task.id} task={task} setSelectedTask={setSelectedTask} setTasks={setTasks} />
       ))}
 
       <AddTask columnId={column.id} addTask={addTask} />

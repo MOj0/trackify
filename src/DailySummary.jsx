@@ -1,4 +1,5 @@
 import "./App.css";
+import "./DailySummary.css";
 import { formatTime } from "./Utils.jsx";
 
 export default function DailySummary({ tasks, now }) {

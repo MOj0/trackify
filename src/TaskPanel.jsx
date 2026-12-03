@@ -2,12 +2,15 @@ import { useState, useEffect } from "react";
 import MDEditor from "@uiw/react-md-editor";
 import "@uiw/react-md-editor/markdown-editor.css";
 import "@uiw/react-markdown-preview/markdown.css";
+import { Ellipsis } from "lucide-react";
 
 import { formatTime } from "./Utils.jsx";
+import "./App.css";
 import "./TaskPanel.css";
 
 export default function TaskPanel({ task, now, setTasks, setSelectedTask, updateTask }) {
   const [taskTitle, setTaskTitle] = useState(task.title);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   function updateTask(id, field, value) {
     setTasks((prev) => prev.map((task) => (task.id === id ? { ...task, [field]: value } : task)));
@@ -72,6 +75,7 @@ export default function TaskPanel({ task, now, setTasks, setSelectedTask, update
       className="overlay"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) {
+          updateTask(task.id, "title", taskTitle);
           setSelectedTask(null);
         }
       }}
@@ -98,9 +102,17 @@ export default function TaskPanel({ task, now, setTasks, setSelectedTask, update
             placeholder="Enter title..."
           />
 
-          <button className="panel-header-button" onClick={() => removeTask(task.id)}>
-            Remove
+          <button className="column-menu-button" onClick={() => setMenuOpen(!menuOpen)}>
+            <Ellipsis size={20} />
           </button>
+
+          {menuOpen && (
+            <div className="column-menu">
+              <button className="panel-header-button" onClick={() => removeTask(task.id)}>
+                Remove
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="panel-content">
@@ -111,6 +123,7 @@ export default function TaskPanel({ task, now, setTasks, setSelectedTask, update
             preview="edit"
             height="97%"
             visibleDragbar={false}
+            enableScroll={false}
           />
 
           <aside className="sidebar">

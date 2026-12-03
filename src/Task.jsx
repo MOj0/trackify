@@ -1,22 +1,67 @@
 import "./App.css";
 import "./Task.css";
 
-export default function Task({ task, setSelectedTask }) {
+export default function Task({ task, setSelectedTask, setTasks }) {
   function handleDragStart(e, taskId) {
     e.dataTransfer.setData("taskId", taskId);
   }
 
   const isTaskRunning = (task) => task.sessions.some((session) => session.stop === null);
 
+  function startTimer(id) {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === id
+          ? {
+              ...task,
+              sessions: [
+                // Prepend a new session to the beginning of the list
+                {
+                  start: Date.now(),
+                  stop: null,
+                },
+                ...task.sessions,
+              ],
+            }
+          : task,
+      ),
+    );
+  }
+
+  function stopTimer(id) {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === id
+          ? {
+              ...task,
+              sessions: task.sessions.map((session) =>
+                session.stop === null ? { ...session, stop: Date.now() } : session,
+              ),
+            }
+          : task,
+      ),
+    );
+  }
+
   return (
-    <button
-      className={`task-card ${isTaskRunning(task) ? "running" : ""}`}
-      draggable
-      onDragStart={(e) => handleDragStart(e, task.id)}
-      onClick={() => setSelectedTask(task.id)}
-    >
-      {task.title || "New task"}
-    </button>
+    <>
+      <div
+        className={`task-card ${isTaskRunning(task) ? "running" : ""}`}
+        draggable
+        onDragStart={(e) => handleDragStart(e, task.id)}
+        onClick={() => setSelectedTask(task.id)}
+      >
+        <span>{task.title || "New task"}</span>
+
+        <button
+          className={`task-start-button ${isTaskRunning(task) ? "stop" : "start"}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            (isTaskRunning(task) ? stopTimer : startTimer)(task.id);
+          }}
+        />
+      </div>
+    </>
   );
 }
 
@@ -51,68 +96,68 @@ export function CreateMockTasks() {
         },
       ],
     },
-    // {
-    //   id: "task-2",
-    //   title: "Terrain generation",
-    //   description: "",
-    //   status: "todo",
-    //   sessions: [
-    //     {
-    //       start: date(20, 10),
-    //       stop: date(29, 11, 15),
-    //     },
-    //   ],
-    // },
-    // {
-    //   id: "task-2",
-    //   title: "Terrain generation",
-    //   description: "",
-    //   status: "todo",
-    //   sessions: [
-    //     {
-    //       start: date(21, 10),
-    //       stop: date(29, 11, 15),
-    //     },
-    //   ],
-    // },
-    // {
-    //   id: "task-2",
-    //   title: "Terrain generation",
-    //   description: "",
-    //   status: "todo",
-    //   sessions: [
-    //     {
-    //       start: date(22, 10),
-    //       stop: date(29, 11, 15),
-    //     },
-    //   ],
-    // },
-    // {
-    //   id: "task-2",
-    //   title: "Terrain generation",
-    //   description: "",
-    //   status: "todo",
-    //   sessions: [
-    //     {
-    //       start: date(23, 10),
-    //       stop: date(29, 11, 15),
-    //     },
-    //   ],
-    // },
-    // {
-    //   id: "task-2",
-    //   title: "Terrain generation",
-    //   description: "",
-    //   status: "todo",
-    //   sessions: [
-    //     {
-    //       start: date(24, 10),
-    //       stop: date(29, 11, 15),
-    //     },
-    //   ],
-    // },
     {
-      id: "task-2",
+      id: "task-22",
+      title: "Terrain generation",
+      description: "",
+      status: "todo",
+      sessions: [
+        {
+          start: date(20, 10),
+          stop: date(29, 11, 15),
+        },
+      ],
+    },
+    {
+      id: "task-222",
+      title: "Terrain generation",
+      description: "",
+      status: "todo",
+      sessions: [
+        {
+          start: date(21, 10),
+          stop: date(29, 11, 15),
+        },
+      ],
+    },
+    {
+      id: "task-2222",
+      title: "Terrain generation",
+      description: "",
+      status: "todo",
+      sessions: [
+        {
+          start: date(22, 10),
+          stop: date(29, 11, 15),
+        },
+      ],
+    },
+    {
+      id: "task-22222",
+      title: "Terrain generation",
+      description: "",
+      status: "todo",
+      sessions: [
+        {
+          start: date(23, 10),
+          stop: date(29, 11, 15),
+        },
+      ],
+    },
+    {
+      id: "task-222222",
+      title: "Terrain generation",
+      description: "",
+      status: "todo",
+      sessions: [
+        {
+          start: date(24, 10),
+          stop: date(29, 11, 15),
+        },
+      ],
+    },
+    {
+      id: "task-2222222",
       title: "Terrain generation",
       description: "",
       status: "todo",

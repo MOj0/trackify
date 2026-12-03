@@ -1,0 +1,117 @@
+.navbar {
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    padding: 0 24px;
+    box-sizing: border-box;
+
+    background: rgba(30, 30, 30, 0.75);
+    backdrop-filter: blur(12px);
+
+    z-index: 1000;
+}
+
+.navbar h2 {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.navbar-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+
+    font-size: 1.5em;
+    font-weight: bold;
+    font-family: inherit;
+    color: rgba(255, 255, 255, 0.877);
+
+    text-align: center;
+
+    background: transparent;
+    border: none;
+    outline: none;
+
+
+    border-radius: 4px;
+
+    field-sizing: content;
+    width: auto;
+    min-width: 16ch;
+    max-width: 80%;
+}
+
+.navbar-title:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.navbar-title:focus {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+
+.settings-button {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 38px;
+    cursor: pointer;
+    padding: 0;
+    margin: 24px;
+}
+
+.settings-panel {
+    position: absolute;
+    top: 65px;
+    right: 15px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    padding: 20px;
+    min-width: 200px;
+
+    background: rgba(30, 30, 30, 0.9);
+    backdrop-filter: blur(12px);
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    color: white;
+}
+
+
+.file-upload-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 8px 14px;
+    border: 1px solid #444;
+    border-radius: 6px;
+
+    background: #292929;
+    color: #e5e5e5;
+
+    font-size: 14px;
+    cursor: pointer;
+
+    transition: background 0.15s ease;
+}
+
+.file-upload-button:hover {
+    background: #3a3a3a;
+}
+
+.file-upload-button input[type="file"] {
+    display: none;
+}

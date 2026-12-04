@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import MDEditor from "@uiw/react-md-editor";
 import "@uiw/react-md-editor/markdown-editor.css";
 import "@uiw/react-markdown-preview/markdown.css";
@@ -8,9 +8,22 @@ import { formatTime } from "../Utils.jsx";
 import "../App.css";
 import "../Task/TaskPanel.css";
 
-export default function TaskPanel({ task, now, setTasks, setSelectedTask, updateTask }) {
+export default function TaskPanel({
+  tasks,
+  task,
+  setTasks,
+  setSelectedTask,
+  updateTask,
+  showWarning,
+}) {
   const [taskTitle, setTaskTitle] = useState(task.title);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [taskDuration, setTaskDuration] = useState(getTaskDuration(task));
+
+  const isAnotherTaskRunning = (task) => {
+    const runningTask = tasks.find(isTaskRunning);
+    return runningTask && runningTask.id !== task.id;
+  };
 
   function updateTask(id, field, value) {
     setTasks((prev) => prev.map((task) => (task.id === id ? { ...task, [field]: value } : task)));
@@ -25,7 +38,7 @@ export default function TaskPanel({ task, now, setTasks, setSelectedTask, update
   }
 
   function getSessionDuration(session) {
-    const end = session.stop ?? now;
+    const end = session.stop ?? Date.now();
     return end - session.start;
   }
 
@@ -69,6 +82,32 @@ export default function TaskPanel({ task, now, setTasks, setSelectedTask, update
   }
 
   const isTaskRunning = (task) => task.sessions.some((session) => session.stop === null);
+
+  const isTaskRunningCallback = useCallback(() => {
+    return (task) => task.sessions.some((session) => session.stop === null);
+  }, [task]);
+
+  useEffect(() => {
+    if (!isTaskRunningCallback()) return;
+
+    const getSessionDuration = (session, now) => {
+      const end = session.stop ?? now;
+      return end - session.start;
+    };
+
+    const getTaskDuration = (task, now) => {
+      return task.sessions.reduce((total, session) => total + getSessionDuration(session, now), 0);
+    };
+
+    const computeElapsedMsInterval = setInterval(() => {
+      const now = Date.now();
+      const elapsedMs = getTaskDuration(task, now);
+
+      setTaskDuration(elapsedMs);
+    }, 100);
+
+    return () => clearInterval(computeElapsedMsInterval);
+  }, [task, isTaskRunningCallback]);
 
   return (
     <div
@@ -123,14 +162,19 @@ export default function TaskPanel({ task, now, setTasks, setSelectedTask, update
             preview="edit"
             height="97%"
             visibleDragbar={false}
-            enableScroll={false}
           />
 
           <aside className="sidebar">
-            <h3>{formatTime(getTaskDuration(task))}</h3>
+            <h3>{formatTime(taskDuration)}</h3>
 
             <button
-              onClick={() => (isTaskRunning(task) ? stopTimer(task.id) : startTimer(task.id))}
+              onClick={() => {
+                if (!isAnotherTaskRunning(task)) {
+                  (isTaskRunning(task) ? stopTimer : startTimer)(task.id);
+                } else {
+                  showWarning("Another task is already in progress");
+                }
+              }}
             >
               {isTaskRunning(task) ? "Stop" : "Start"}
             </button>

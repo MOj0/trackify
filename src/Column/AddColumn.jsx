@@ -14,13 +14,16 @@ export default function AddColumn({ maybeAddColumn }) {
 
   function handleSubmit() {
     const trimmedTitle = title.trim();
+    if (!trimmedTitle) return false;
 
-    if (!trimmedTitle) return;
-
-    maybeAddColumn(trimmedTitle);
+    if (!maybeAddColumn(trimmedTitle)) {
+      return false;
+    }
 
     setTitle("");
     setIsAdding(false);
+
+    return true;
   }
 
   if (!isAdding) {
@@ -40,8 +43,15 @@ export default function AddColumn({ maybeAddColumn }) {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter") handleSubmit();
+          if (e.key === "Enter") e.target.blur();
           if (e.key === "Escape") clear();
+        }}
+        onBlur={(e) => {
+          if (!(e.relatedTarget instanceof HTMLButtonElement) && !handleSubmit()) {
+            requestAnimationFrame(() => {
+              e.target.focus();
+            });
+          }
         }}
       />
 
@@ -49,7 +59,7 @@ export default function AddColumn({ maybeAddColumn }) {
         <Check size={20} />
       </button>
 
-      <button onClick={() => clear()}>
+      <button onClick={clear}>
         <X size={20} />
       </button>
     </div>

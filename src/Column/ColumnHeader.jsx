@@ -29,13 +29,14 @@ export default function ColumnHeader({ column, maybeUpdateColumn, removeColumn }
         value={editTitle}
         onChange={(e) => setEditTitle(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            maybeUpdateColumn(column.id, editTitle);
-            e.target.blur();
-          }
+          if (e.key === "Enter") e.target.blur();
         }}
-        onBlur={() => {
-          maybeUpdateColumn(column.id, editTitle);
+        onBlur={(e) => {
+          if (!maybeUpdateColumn(column.id, editTitle.trim())) {
+            requestAnimationFrame(() => {
+              e.target.focus();
+            });
+          }
         }}
       />
 

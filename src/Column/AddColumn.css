@@ -6,6 +6,8 @@
     align-items: center;
     justify-content: center;
 
+    margin: 8px 8px 24px 8px;
+
     background: var(--light-bg-transparent);
     backdrop-filter: blur(12px);
 
@@ -32,6 +34,7 @@
     gap: 6px;
 
     padding: 8px;
+    margin: 8px 8px 24px 8px;
     background: var(--menu-bg);
     border-radius: 12px;
 

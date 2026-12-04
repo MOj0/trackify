@@ -12,8 +12,11 @@ import "../App.css";
 export default function TaskBoard({ tasks, setTasks }) {
   const [now, setNow] = useState(() => Date.now());
   const [selectedTask, setSelectedTask] = useState(null);
+  const [totalElapsedMs, setTotalElapsedMs] = useState(
+    tasks.reduce((total, task) => total + getTaskDuration(task, now), 0),
+  );
   const [columns, setColumns] = useState([
-    { id: "todo", title: "To Do" },
+    { id: "to-do", title: "To Do" },
     { id: "in-progress", title: "In Progress" },
     { id: "done", title: "Done" },
   ]);
@@ -81,6 +84,7 @@ export default function TaskBoard({ tasks, setTasks }) {
   }
 
   const isTaskRunning = (task) => task.sessions.some((session) => session.stop === null);
+
   const hasRunningTasks = tasks.some(isTaskRunning);
 
   useEffect(() => {
@@ -142,8 +146,8 @@ export default function TaskBoard({ tasks, setTasks }) {
     return end - session.start;
   }
 
-  function getTaskDuration(task) {
-    return task.sessions.reduce((total, session) => total + getSessionDuration(session), 0);
+  function getTaskDuration(task, now) {
+    return task.sessions.reduce((total, session) => total + getSessionDuration(session, now), 0);
   }
 
   function addTask(status, title) {
@@ -164,32 +168,55 @@ export default function TaskBoard({ tasks, setTasks }) {
   function maybeAddColumn(title) {
     if (columnExists(title)) {
       showWarning("Column with that title already exists");
-      return;
+      return false;
     }
 
     setColumns((prev) => [...prev, MakeColumn(title)]);
+    return true;
   }
 
   function maybeUpdateColumn(id, title) {
-    if (toId(title) === id) return;
+    if (toId(title) === id) return true;
 
     if (columnExists(title)) {
       showWarning("Column with that title already exists");
-      return;
+      return false;
     }
 
     const newColumn = MakeColumn(title);
     setColumns((prev) => prev.map((column) => (column.id === id ? newColumn : column)));
 
     updateTaskStatusIds(id, newColumn.id);
+    return true;
   }
 
   function removeColumn(id) {
     setColumns((prev) => prev.filter((column) => column.id !== id));
   }
 
+  useEffect(() => {
+    if (!hasRunningTasks) return;
+
+    const getSessionDuration = (session, now) => {
+      const end = session.stop ?? now;
+      return end - session.start;
+    };
+
+    const getTaskDuration = (task, now) => {
+      return task.sessions.reduce((total, session) => total + getSessionDuration(session, now), 0);
+    };
+
+    const computeElapsedMsInterval = setInterval(() => {
+      const now = Date.now();
+      const elapsedMs = tasks.reduce((total, task) => total + getTaskDuration(task, now), 0);
+
+      setTotalElapsedMs(elapsedMs);
+    }, 100);
+
+    return () => clearInterval(computeElapsedMsInterval);
+  }, [tasks, hasRunningTasks]);
+
   const activeTask = tasks.find((task) => task.id === selectedTask);
-  const totalElapsedMs = tasks.reduce((total, task) => total + getTaskDuration(task), 0);
 
   return (
     <section id="center">
@@ -208,6 +235,7 @@ export default function TaskBoard({ tasks, setTasks }) {
             handleDrop={handleDrop}
             handleColumnDragStart={handleColumnDragStart}
             handleColumnDrop={handleColumnDrop}
+            showWarning={showWarning}
           />
         ))}
 
@@ -216,10 +244,11 @@ export default function TaskBoard({ tasks, setTasks }) {
 
       {activeTask && (
         <TaskPanel
+          tasks={tasks}
           task={activeTask}
-          now={now}
           setTasks={setTasks}
           setSelectedTask={setSelectedTask}
+          showWarning={showWarning}
         />
       )}
 

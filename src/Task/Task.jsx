@@ -1,12 +1,16 @@
 import "../App.css";
 import "./Task.css";
 
-export default function Task({ task, setSelectedTask, setTasks }) {
+export default function Task({ tasks, currentTask, setSelectedTask, setTasks, showWarning }) {
   function handleDragStart(e, taskId) {
     e.dataTransfer.setData("taskId", taskId);
   }
 
   const isTaskRunning = (task) => task.sessions.some((session) => session.stop === null);
+  const isAnotherTaskRunning = (task) => {
+    const runningTask = tasks.find(isTaskRunning);
+    return runningTask && runningTask.id !== task.id;
+  };
 
   function startTimer(id) {
     setTasks((prev) =>
@@ -46,18 +50,22 @@ export default function Task({ task, setSelectedTask, setTasks }) {
   return (
     <>
       <div
-        className={`task-card ${isTaskRunning(task) ? "running" : ""}`}
+        className={`task-card ${isTaskRunning(currentTask) ? "running" : ""}`}
         draggable
-        onDragStart={(e) => handleDragStart(e, task.id)}
-        onClick={() => setSelectedTask(task.id)}
+        onDragStart={(e) => handleDragStart(e, currentTask.id)}
+        onClick={() => setSelectedTask(currentTask.id)}
       >
-        <span>{task.title || "New task"}</span>
+        <span>{currentTask.title || "New task"}</span>
 
         <button
-          className={`task-start-button ${isTaskRunning(task) ? "stop" : "start"}`}
+          className={`task-start-button ${isTaskRunning(currentTask) ? "stop" : "start"}`}
           onClick={(e) => {
             e.stopPropagation();
-            (isTaskRunning(task) ? stopTimer : startTimer)(task.id);
+            if (!isAnotherTaskRunning(currentTask)) {
+              (isTaskRunning(currentTask) ? stopTimer : startTimer)(currentTask.id);
+            } else {
+              showWarning("Another task is already in progress");
+            }
           }}
         />
       </div>
@@ -100,7 +108,7 @@ export function CreateMockTasks() {
       id: "task-22",
       title: "Terrain generation",
       description: "",
-      status: "todo",
+      status: "to-do",
       sessions: [
         {
           start: date(20, 10),
@@ -112,7 +120,7 @@ export function CreateMockTasks() {
       id: "task-222",
       title: "Terrain generation",
       description: "",
-      status: "todo",
+      status: "to-do",
       sessions: [
         {
           start: date(21, 10),
@@ -124,7 +132,7 @@ export function CreateMockTasks() {
       id: "task-2222",
       title: "Terrain generation",
       description: "",
-      status: "todo",
+      status: "to-do",
       sessions: [
         {
           start: date(22, 10),
@@ -136,7 +144,7 @@ export function CreateMockTasks() {
       id: "task-22222",
       title: "Terrain generation",
       description: "",
-      status: "todo",
+      status: "to-do",
       sessions: [
         {
           start: date(23, 10),
@@ -148,7 +156,7 @@ export function CreateMockTasks() {
       id: "task-222222",
       title: "Terrain generation",
       description: "",
-      status: "todo",
+      status: "to-do",
       sessions: [
         {
           start: date(24, 10),
@@ -160,7 +168,7 @@ export function CreateMockTasks() {
       id: "task-2222222",
       title: "Terrain generation",
       description: "",
-      status: "todo",
+      status: "to-do",
       sessions: [
         {
           start: date(29, 10),

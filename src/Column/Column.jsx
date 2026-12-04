@@ -14,6 +14,7 @@ export default function Column({
   handleDrop,
   handleColumnDragStart,
   handleColumnDrop,
+  showWarning,
 }) {
   const columnTasks = tasks.filter((task) => task.status === column.id);
 
@@ -34,7 +35,14 @@ export default function Column({
       </div>
 
       {columnTasks.map((task) => (
-        <Task key={task.id} task={task} setSelectedTask={setSelectedTask} setTasks={setTasks} />
+        <Task
+          key={task.id}
+          tasks={tasks}
+          currentTask={task}
+          setSelectedTask={setSelectedTask}
+          setTasks={setTasks}
+          showWarning={showWarning}
+        />
       ))}
 
       <AddTask columnId={column.id} addTask={addTask} />

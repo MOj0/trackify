@@ -25,16 +25,19 @@
   - Improve settings panel, done
   - Match daily summary to the rest of the app, done
   - Markdown editor shenanigans, legit this bro `enableScroll={false}`
-  - Details
-  - Color palette
-  - CSS gradient tryouts
+  - Details, done
+  - Color palette, done
+  - CSS gradient tryouts, done
+- Improve the timing calculations, done
+- Only 1 task can be started at a time, done
+- Column name input stays focused when entering a column that already exists, done
+- Fix the markdown editor.... again, done
 
 ## To Do
 
-- Improve the timing calculations
-- Only 1 task can be started at a time
-- When executing `trackify init` it should also try to autoload the todo.json
 - In the todo.json, there should also be the name of the project
 - Writing (and reading) from/into the JSON in the background, like saving a project.
+- When executing `trackify init` it should also try to autoload the todo.json
 - Could also try to choose a folder where we keep/link the todo.jsons, so that we have it all it one place. We could then also make a project picker, just like Trello.
+
 - Update readme

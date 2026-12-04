@@ -1,6 +1,6 @@
 import ColumnHeader from "./ColumnHeader";
-import Task from "./Task";
-import AddTask from "./AddTask";
+import Task from "../Task/Task";
+import AddTask from "../Task/AddTask";
 
 export default function Column({
   column,

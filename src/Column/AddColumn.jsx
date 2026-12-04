@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Plus, Check, X } from "lucide-react";
 
+import "./AddColumn.css";
+
 export default function AddColumn({ maybeAddColumn }) {
   const [isAdding, setIsAdding] = useState(false);
   const [title, setTitle] = useState("");

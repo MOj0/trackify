@@ -25,5 +25,5 @@
 .daily-summary-total {
     margin-top: 8px;
     padding-top: 10px;
-    border-top: 1px solid #ddd;
+    border-top: 1px solid var(--text);
 }

@@ -1,19 +1,9 @@
-button {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+#center {
+  display: flex;
+  flex-direction: column;
+  place-content: center;
+  place-items: center;
+  flex-grow: 1;
 }
 
 .app {
@@ -26,14 +16,6 @@ button {
   background-attachment: fixed;
 }
 
-#center {
-  display: flex;
-  flex-direction: column;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-  /* margin: 6px; */
-}
 
 .overlay {
   position: fixed;
@@ -76,10 +58,8 @@ button {
   padding: 4px;
   margin: 4px 0px 24px 8px;
 
-  background: #101304;
+  background: var(--column-background);
   border-radius: 12px;
-
-  color: #e5e5e5;
 
   transition: background 0.15s ease;
 
@@ -98,7 +78,7 @@ button {
   font-size: 1.0em;
   font-weight: bold;
   font-family: inherit;
-  color: rgba(240, 240, 245, 0.9);
+  color: var(--text);
 
   text-align: center;
 
@@ -113,13 +93,13 @@ button {
 }
 
 .column-status:hover {
-  background: rgba(128, 128, 128, 0.1);
+  background: var(--bg-hover);
 }
 
 .column-status:focus {
-  background: rgba(144, 144, 144, 0.24);
-  border-color: #579dff86;
-  border-radius: 8px;
+  background: var(--bg-focus);
+  border-color: var(--accent-border-focus);
+  border-radius: 6px;
   border-width: 2px;
 }
 
@@ -132,10 +112,11 @@ button {
 .column-menu-button {
   color: white;
   cursor: pointer;
+  border: 2px solid transparent;
 }
 
 .column-menu-button:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--bg-hover);
 }
 
 .column-menu {
@@ -146,8 +127,8 @@ button {
   min-width: 130px;
   padding: 5px;
 
-  background: #303238;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--menu-bg);
+  border: 1px solid var(--border);
   border-radius: 8px;
 
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
@@ -157,23 +138,16 @@ button {
 .column-menu-item {
   width: 100%;
   padding: 9px 12px;
+  justify-content: center;
 
-  text-align: left;
   background: transparent;
   border: none;
   border-radius: 5px;
-
-  color: white;
-  cursor: pointer;
-}
-
-.column-menu-item:hover {
-  background: rgba(255, 255, 255, 0.1);
 }
 
 .column-menu-item.remove:hover {
-  background: rgba(220, 53, 69, 0.2);
-  color: #ff6b6b;
+  background: var(--destructive-action-bg-hover);
+  color: var(--destructive-action-color-hover);
 }
 
 .column-drag-handle {
@@ -188,32 +162,18 @@ button {
   user-select: none;
 }
 
-.column-drag-handle:hover {
-  cursor: grab;
-  color: #333;
-  background-color: rgba(0, 0, 0, 0.08);
-}
-
-.column-drag-handle:active {
-  cursor: grabbing;
-}
-
-
 .timer-button {
   position: fixed;
   bottom: 20px;
   right: var(--side-panel-gap);
+  padding: 10px 20px;
   z-index: 1001;
 
-  background: rgba(30, 30, 30, 0.85);
+  background: var(--column-background);
   backdrop-filter: blur(12px);
 
-  color: white;
   border: 2px solid rgba(255, 255, 255, 0.15);
   border-radius: 12px;
-
-  padding: 10px 20px;
-  cursor: pointer;
 
   transition: right 0.3s cubic-bezier(0.215, 0.610, 0.355, 1);
 }
@@ -236,11 +196,14 @@ button {
   height: 100%;
   box-sizing: border-box;
 
+  text-align: center;
+  justify-content: center;
+
   display: flex;
   padding: 20px;
 
   color: rgba(255, 255, 255, 0.85);
-  background: rgba(30, 30, 30, 0.5);
+  background: rgba(30, 30, 30, 0.75);
   backdrop-filter: blur(12px);
 
   border-left: 2px solid rgba(255, 255, 255, 0.15);
@@ -309,73 +272,3 @@ button {
     transform: translate(-50%, 0);
   }
 }
-
-.add-column-button {
-  flex: 0 0 280px;
-  height: 100px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: rgba(180, 180, 180, 0.1);
-  backdrop-filter: blur(12px);
-  color: white;
-
-  border: 2px dashed rgba(255, 255, 255, 0.25);
-  border-radius: 12px;
-
-  font-size: 40px;
-  cursor: pointer;
-
-  transition: background 0.2s, border-color 0.2s;
-}
-
-.add-column-button:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.5);
-}
-
-.add-column-button:active {
-  background: rgba(8, 8, 8, 0.12);
-}
-
-.add-column-form {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-
-  padding: 8px;
-  background: rgba(4, 4, 4, 0.8);
-  border-radius: 12px;
-}
-
-.add-column-form input {
-  width: 150px;
-  padding: 8px;
-
-  color: white;
-  background: transparent;
-  border: none;
-  outline: none;
-
-  font-size: 16px;
-}
-
-.add-column-form button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 6px;
-  color: white;
-  background: transparent;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.add-column-form button:hover {
-  background: rgba(255, 255, 255, 0.15);
-}
-

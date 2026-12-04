@@ -1,0 +1,64 @@
+.add-column-button {
+    flex: 0 0 280px;
+    height: 100px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--light-bg-transparent);
+    backdrop-filter: blur(12px);
+
+    border: 2px dashed var(--white-transparent);
+    border-radius: 12px;
+
+    transition: filter 0.4s, background 0.4s, border-color 0.4s;
+
+    &:hover {
+        filter: brightness(1.25);
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    &:active {
+        background: rgba(8, 8, 8, 0.12);
+    }
+}
+
+
+.add-column-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 8px;
+    background: var(--menu-bg);
+    border-radius: 12px;
+
+    input {
+        width: 150px;
+        padding: 8px;
+
+        color: var(--text);
+        background: transparent;
+        border: none;
+        outline: none;
+
+        font-size: 16px;
+    }
+
+    button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        padding: 6px;
+        background: transparent;
+        border: none;
+        border-radius: 6px;
+
+        &:hover {
+            background: var(--white-transparent);
+        }
+    }
+}

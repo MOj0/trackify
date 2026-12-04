@@ -1,8 +1,10 @@
 import { useState } from "react";
-import TaskBoard from "./TaskBoard.jsx";
-import Navbar from "./Navbar.jsx";
+
+import TaskBoard from "./Task/TaskBoard";
+import Navbar from "./Navbar/Navbar";
+import { MakeTask, CreateMockTasks } from "./Task/Task";
+
 import "./App.css";
-import { MakeTask, CreateMockTasks } from "./Task.jsx";
 
 export default function App() {
   const [background, setBackground] = useState(localStorage.getItem("app-background") || "");

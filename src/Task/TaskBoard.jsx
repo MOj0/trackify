@@ -1,15 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import DailySummary from "./DailySummary.jsx";
-import { formatTime, toId } from "./Utils.jsx";
-import Task from "./Task.jsx";
-import { MakeTask } from "./Task.jsx";
-import TaskPanel from "./TaskPanel.jsx";
-import Toast from "./Toast.jsx";
-import ColumnHeader from "./ColumnHeader.jsx";
-import AddColumn from "./AddColumn.jsx";
-import Column from "./Column.jsx";
+import DailySummary from "../DailySummary/DailySummary";
+import { formatTime, toId } from "../Utils";
+import { MakeTask } from "./Task";
+import TaskPanel from "./TaskPanel";
+import Toast from "../Toast";
+import AddColumn from "../Column/AddColumn";
+import Column from "../Column/Column";
 
-import "./App.css";
+import "../App.css";
 
 export default function TaskBoard({ tasks, setTasks }) {
   const [now, setNow] = useState(() => Date.now());

@@ -1,4 +1,4 @@
-import "./App.css";
+import "../App.css";
 import "./Task.css";
 
 export default function Task({ task, setSelectedTask, setTasks }) {

@@ -34,20 +34,18 @@ export default function Navbar({ background, setBackground, tasks }) {
       document.head.appendChild(favicon);
     }
 
-    favicon.href = background;
+    favicon.href = background || "/favicon.png";
   }, [background]);
 
   function handleImageUpload(event) {
     const file = event.target.files[0];
 
     if (!file) return;
-
     if (!file.type.startsWith("image/")) {
       alert("Please select an image.");
       return;
     }
 
-    // Read the image as a Base64 data URL.
     const reader = new FileReader();
 
     reader.onload = () => {
@@ -61,7 +59,7 @@ export default function Navbar({ background, setBackground, tasks }) {
   }
 
   function removeBackground() {
-    setBackground("");
+    setBackground(null);
     localStorage.removeItem("app-background");
   }
 
@@ -140,7 +138,7 @@ export default function Navbar({ background, setBackground, tasks }) {
       />
 
       <button className="settings-button" onClick={() => setSettingsOpen(!settingsOpen)}>
-        <Settings size={20} />
+        <Settings size={20} className={settingsOpen ? "settings-icon active" : "settings-icon"} />
       </button>
 
       {settingsOpen && (

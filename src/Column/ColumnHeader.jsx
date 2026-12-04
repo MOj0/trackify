@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Ellipsis } from "lucide-react";
+import "../App.css";
 
 export default function ColumnHeader({ column, maybeUpdateColumn, removeColumn }) {
   const [editTitle, setEditTitle] = useState(column.title);

@@ -1,12 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import MDEditor from "@uiw/react-md-editor";
 import "@uiw/react-md-editor/markdown-editor.css";
 import "@uiw/react-markdown-preview/markdown.css";
 import { Ellipsis } from "lucide-react";
 
-import { formatTime } from "./Utils.jsx";
-import "./App.css";
-import "./TaskPanel.css";
+import { formatTime } from "../Utils.jsx";
+import "../App.css";
+import "../Task/TaskPanel.css";
 
 export default function TaskPanel({ task, now, setTasks, setSelectedTask, updateTask }) {
   const [taskTitle, setTaskTitle] = useState(task.title);

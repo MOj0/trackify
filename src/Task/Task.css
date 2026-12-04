@@ -7,11 +7,10 @@
     padding: 12px;
     margin: 5px 0;
 
-    color: #e5e5e5;
-    background: #292929;
+    background: var(--task-card-background);
 
     border-radius: 7px;
-    border: 2px solid transparent;
+    border: 3px solid transparent;
 
     cursor: pointer;
     transition: background-color 0.5s ease;
@@ -19,8 +18,8 @@
     font-size: 16px;
 
     &:hover {
-        background: #353535;
-        border-color: var(--accent-border);
+        background: var(--task-card-hover);
+        border-color: var(--accent-border-focus);
     }
 
     &:focus-visible {
@@ -36,10 +35,10 @@
 
 .task-card.running {
     background: var(--task-running-background);
-}
 
-.task-card.running:hover {
-    background: var(--task-running-hover);
+    &:hover {
+        background: var(--task-running-hover);
+    }
 }
 
 .task-start-button {
@@ -59,7 +58,6 @@
     border-radius: 50%;
     background: transparent;
 
-    color: white;
     cursor: pointer;
 
     opacity: 0;
@@ -81,16 +79,18 @@
 
 .task-start-button.start {
     border-color: var(--task-running-background);
+
+    &:hover {
+        background: var(--task-running-background);
+    }
 }
 
 .task-start-button.stop {
-    border-color: #f44336;
+    border-color: var(--destructive-action-border);
+
+    &:hover {
+        background: var(--destructive-action-color-hover);
+    }
 }
 
-.task-start-button.start:hover {
-    background: var(--task-running-background);
-}
 
-.task-start-button.stop:hover {
-    background: #f44336;
-}

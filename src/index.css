@@ -12,7 +12,7 @@
 
   --task-card-background: #292929;
   --task-card-hover: #353535;
-  --column-background: #101304;
+  --column-background: rgb(16, 16, 17);
   --header-background: #252628;
 
   --task-running-background: #176b4c;

@@ -1,31 +1,116 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { db } from "../db";
 import DailySummary from "../DailySummary/DailySummary";
-import { formatTime, toId } from "../Utils";
+import { formatTime, toId, saveProjectToFile } from "../Utils";
 import { MakeTask } from "./Task";
 import TaskPanel from "./TaskPanel";
-import Toast from "../Toast";
 import AddColumn from "../Column/AddColumn";
 import Column from "../Column/Column";
 
 import "../App.css";
 
-export default function TaskBoard({ tasks, setTasks }) {
+const syncWaitTime = 1000 * 15;
+
+export default function TaskBoard({
+  projectTitle,
+  setProjectTitle,
+  tasks,
+  setTasks,
+  columns,
+  setColumns,
+  fileHandle,
+  showInfo,
+  showWarning,
+}) {
   const [now, setNow] = useState(() => Date.now());
   const [selectedTask, setSelectedTask] = useState(null);
   const [totalElapsedMs, setTotalElapsedMs] = useState(
     tasks.reduce((total, task) => total + getTaskDuration(task, now), 0),
   );
-  const [columns, setColumns] = useState([
-    { id: "to-do", title: "To Do" },
-    { id: "in-progress", title: "In Progress" },
-    { id: "done", title: "Done" },
-  ]);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [toast, setToast] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const dragStartX = useRef(0);
   const scrollStartX = useRef(0);
   const boardRef = useRef(null);
+  const [loaded, setLoaded] = useState(false);
+  const [isProjectModified, setIsProjectModified] = useState(false);
+
+  // Make `isProjectModified` dirty every time `tasks`, `columns` or `projectTitle` variable is modified.
+  useEffect(() => {
+    setIsProjectModified(true);
+  }, [tasks, columns, projectTitle]);
+
+  // Save the project to file when Ctrl+S is pressed
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === "s") {
+        e.preventDefault();
+        saveProjectToFile(fileHandle, tasks, columns, projectTitle, showInfo);
+        setIsProjectModified(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [tasks, columns, fileHandle, projectTitle, setIsProjectModified]);
+
+  // Save the project to file after a 15 seconds delay, after the project was modified
+  useEffect(() => {
+    if (!fileHandle.current || !isProjectModified) return;
+
+    const interval = setInterval(() => {
+      saveProjectToFile(fileHandle, tasks, columns, projectTitle, showInfo);
+      setIsProjectModified(false);
+    }, syncWaitTime);
+
+    return () => clearInterval(interval);
+  }, [tasks, columns, projectTitle, fileHandle, isProjectModified]);
+
+  // NOTE: We could use navigator.storage.persist() but Chrome is acting really cringe and it automatically sets this value based on metrics without prompting the user
+
+  // Load data from local DB
+  useEffect(() => {
+    (async () => {
+      const data = await db.appState.get("current");
+
+      if (data) {
+        setTasks(data.tasks);
+        setColumns(data.columns);
+        setProjectTitle(data.title);
+
+        showInfo("Data loaded from local DB");
+      } else {
+        showInfo("No data was loaded from local DB. Consider syncing the project from a file.");
+      }
+
+      setLoaded(true);
+    })();
+  }, [setTasks, setColumns, setProjectTitle]);
+
+  // Write data to local DB
+  useEffect(() => {
+    if (!loaded || !isProjectModified) return;
+
+    const interval = setInterval(() => {
+      (async () => {
+        db.appState.put({
+          key: "current",
+          title: projectTitle,
+          tasks,
+          columns,
+        });
+
+        showInfo("Project saved to local DB");
+      })();
+
+      setIsProjectModified(false);
+    }, syncWaitTime);
+
+    return () => clearInterval(interval);
+  }, [projectTitle, tasks, columns, loaded, isProjectModified]);
 
   const handleMouseDown = useCallback(
     (e) => {
@@ -74,14 +159,6 @@ export default function TaskBoard({ tasks, setTasks }) {
       window.removeEventListener("blur", stopDragging);
     };
   }, [isDragging, handleMouseMove, handleMouseDown, setIsDragging]);
-
-  function showWarning(message) {
-    setToast({ message, type: "warning" });
-
-    setTimeout(() => {
-      setToast(null);
-    }, 4000);
-  }
 
   const isTaskRunning = (task) => task.sessions.some((session) => session.stop === null);
 
@@ -262,8 +339,6 @@ export default function TaskBoard({ tasks, setTasks }) {
       <div className={`side-panel ${historyOpen ? "open" : ""}`}>
         <DailySummary tasks={tasks} now={now} />
       </div>
-
-      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
     </section>
   );
 }

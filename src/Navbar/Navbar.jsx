@@ -1,9 +1,20 @@
 import { useState, useEffect, useRef } from "react";
 import { Settings, Upload } from "lucide-react";
+import { saveProjectToFile, importProjectFromFile } from "../Utils";
 import "./Navbar.css";
 
-export default function Navbar({ background, setBackground, tasks }) {
-  const [title, setTitle] = useState("Cool project");
+export default function Navbar({
+  title,
+  setTitle,
+  background,
+  setBackground,
+  tasks,
+  setTasks,
+  columns,
+  setColumns,
+  fileHandle,
+  showInfo,
+}) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsRef = useRef(null);
 
@@ -63,71 +74,6 @@ export default function Navbar({ background, setBackground, tasks }) {
     localStorage.removeItem("app-background");
   }
 
-  function exportTasks(tasks) {
-    const json = JSON.stringify(tasks, null, 2);
-
-    const blob = new Blob([json], {
-      type: "application/json",
-    });
-
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "tasks.json";
-
-    document.body.appendChild(link);
-    link.click();
-
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  }
-
-  function importTasks(file, setTasks) {
-    const reader = new FileReader();
-
-    reader.onload = (event) => {
-      try {
-        const importedTasks = JSON.parse(event.target.result);
-
-        if (!validateTasks(importedTasks)) {
-          throw new Error("Invalid task data.");
-        }
-
-        setTasks(importedTasks);
-      } catch (error) {
-        alert("Could not import tasks: " + error.message);
-      }
-    };
-
-    reader.onerror = () => {
-      alert("Could not read the selected file.");
-    };
-
-    reader.readAsText(file);
-  }
-
-  function validateTasks(tasks) {
-    if (!Array.isArray(tasks)) {
-      return false;
-    }
-
-    return tasks.every((task) => {
-      return (
-        typeof task.id === "string" &&
-        typeof task.title === "string" &&
-        typeof task.description === "string" &&
-        ["todo", "in-progress", "done"].includes(task.status) &&
-        Array.isArray(task.sessions) &&
-        task.sessions.every(
-          (session) =>
-            typeof session.start === "number" &&
-            (session.stop === null || typeof session.stop === "number"),
-        )
-      );
-    });
-  }
-
   return (
     <header className="navbar">
       <input
@@ -156,27 +102,39 @@ export default function Navbar({ background, setBackground, tasks }) {
 
           <hr />
 
-          <label>Import/export tasks</label>
+          <label>Import/export project</label>
 
-          <label className="file-upload-button">
-            <Upload size={16} />
-            Import tasks
-            <input
-              type="file"
-              accept=".json,application/json"
-              onChange={(event) => {
-                const file = event.target.files[0];
+          {/* // TODO: Maybe display this somwhow */}
+          {/* <button onClick={selectSaveFile}>Select save file</button>
+          <p>{fileHandle?.name ?? "No save file selected"}</p> */}
 
-                if (file) {
-                  importTasks(file, setTasks);
-                }
+          <button
+            onClick={async () => {
+              const project = await importProjectFromFile(
+                fileHandle,
+                title,
+                setTasks,
+                setColumns,
+                setTitle,
+                showInfo,
+              );
+              // NOTE: We have to prompt the save file here since we have user intention.
+              // Otherwise user has to manually click Ctrl+S or Save Project button in order for periodic saves to work
+              await saveProjectToFile(
+                fileHandle,
+                project["tasks"],
+                project["columns"],
+                project["title"],
+                showInfo,
+              );
+            }}
+          >
+            Sync project
+          </button>
 
-                event.target.value = "";
-              }}
-            />
-          </label>
-
-          <button onClick={() => exportTasks(tasks)}>Export tasks</button>
+          <button onClick={() => saveProjectToFile(fileHandle, tasks, columns, title)}>
+            Save project
+          </button>
         </div>
       )}
     </header>

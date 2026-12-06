@@ -1,0 +1,142 @@
+.toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 14px 20px;
+    min-width: 250px;
+
+    color: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+    z-index: 2000;
+    animation: toast-in 0.3s ease;
+}
+
+.toast.warning {
+    background: #d99720;
+}
+
+.toast button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.toast.warning.out {
+    animation: toast-out 0.5s ease-in forwards;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+@keyframes toast-out {
+    from {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(-50%, 15px);
+    }
+}
+
+
+.toast.info {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px 16px;
+    min-width: 220px;
+    max-width: 350px;
+
+    background: var(--column-background);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent-border);
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 400;
+
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(8px);
+
+    transform: translateX(0);
+
+    animation: toast-slide-in 0.5s ease-out;
+
+    button {
+        margin-left: auto;
+        padding: 0;
+
+        background: transparent;
+        border: none;
+
+        color: #86a99a;
+        font-size: 20px;
+        line-height: 1;
+
+        cursor: pointer;
+        transition: color 0.2s ease;
+
+        &:hover {
+            color: #ffffff;
+        }
+    }
+}
+
+.toast.info.out {
+    animation: toast-fade-out 0.5s ease-in forwards;
+}
+
+@keyframes toast-slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(-15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+
+
+@keyframes toast-fade-out {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateX(-15px);
+    }
+}

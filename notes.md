@@ -32,12 +32,18 @@
 - Only 1 task can be started at a time, done
 - Column name input stays focused when entering a column that already exists, done
 - Fix the markdown editor.... again, done
+- Save project to local database after every change, done
+- Export project to a file, done
+  - This file gets updated/written to every `x` minutes if the data is modified, or when user clicks Ctrl+S, done
+  - Make a toast notification for save events, done
+- On startup try to load from local database, done
+  - If there is no data (because it was evicted by the browser), notify the user and remind them of the import functionality, done
 
 ## To Do
 
-- In the todo.json, there should also be the name of the project
-- Writing (and reading) from/into the JSON in the background, like saving a project.
-- When executing `trackify init` it should also try to autoload the todo.json
-- Could also try to choose a folder where we keep/link the todo.jsons, so that we have it all it one place. We could then also make a project picker, just like Trello.
-
 - Update readme
+
+# Notes
+
+- Brave users will have to enable the feature flag: brave://flags/#file-system-access-api
+- To make it globally available, run `npm link`

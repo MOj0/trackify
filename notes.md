@@ -41,8 +41,6 @@
 
 ## To Do
 
-- Update readme
-
 # Notes
 
 - Brave users will have to enable the feature flag: brave://flags/#file-system-access-api

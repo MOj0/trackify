@@ -40,8 +40,3 @@
   - If there is no data (because it was evicted by the browser), notify the user and remind them of the import functionality, done
 
 ## To Do
-
-# Notes
-
-- Brave users will have to enable the feature flag: brave://flags/#file-system-access-api
-- To make it globally available, run `npm link`

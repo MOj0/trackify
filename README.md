@@ -32,6 +32,10 @@ In order to work around that you can save (export) the project to a file under s
 Later on you can sync (import) the project from the file.
 When syncing with a local file, the data will also be stored in the file, as well as the local DB.
 
+### Brave users have to enable the feature flag
+
+In order to sync the project with local files, Brave users will have to enable the file system access API flag under: brave://flags/#file-system-access-api.
+
 ### Persisting the data in the local DB is not guaranteed
 
 There is functionality to [persist](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist) the data in the local DB.
